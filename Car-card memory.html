@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>極速超跑記憶挑戰 🏎️</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121214;
+    --primary: #e63946;
+    --secondary: #ffb703;
+    --accent: #2a9d8f;
+    --blue: #457b9d;
+    --dark: #1d3557;
+    --card-front: #000; /* 正面改為黑色底，讓車子更突顯 */
+    --shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    --radius: 12px;
+    --carbon-pattern: url('https://raw.githubusercontent.com/yungshon/resources/refs/heads/main/carbon-fiber-pattern.png');
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: white;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: var(--carbon-pattern);
+    opacity: 0.15;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+  header { text-align: center; padding: 32px 0 20px; }
+  header h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 900;
+    color: white;
+    text-shadow: 3px 3px 0 var(--primary);
+    font-style: italic;
+  }
+  header p { color: #aaa; font-weight: 700; margin-top: 6px; font-size: 1.2rem; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 25px 0; }
+  .level-btn {
+    padding: 12px 28px; border: 3px solid transparent; border-radius: 8px;
+    font-family: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: all 0.2s;
+  }
+  .level-btn.easy { background: #8ecae6; color: #023047; }
+  .level-btn.medium { background: #ffb703; color: #023047; }
+  .level-btn.hard { background: #e63946; color: #fff; }
+  .level-btn.active, .level-btn:hover { transform: scale(1.1); border-color: white; box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+
+  .btn-restart {
+    padding: 12px 30px; background: #333; color: #fff; border: 2px solid #555; border-radius: 8px;
+    font-family: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: all 0.2s;
+  }
+
+  .stats { display: flex; justify-content: center; gap: 20px; margin: 0 0 30px; }
+  .stat-card { background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 15px 30px; text-align: center; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.1); min-width: 150px; }
+  .stat-value { font-size: 2.2rem; font-weight: 900; color: white; }
+
+  #game-board { 
+    display: grid; 
+    gap: 20px; /* 增加間距讓畫面不擁擠 */
+    justify-content: center; 
+    margin: 0 auto 40px; 
+  }
+
+  .card { 
+    width: 100%; 
+    aspect-ratio: 16 / 9; /* 寬螢幕比例 */
+    cursor: pointer; 
+    perspective: 1000px; 
+  }
+  .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(.4,2,.55,.44); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card.flipped .card-inner, .card.matched .card-inner { transform: rotateY(180deg); }
+
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius); border: 2px solid #444; }
+  
+  .card-back {
+    background-color: #1a1a1a;
+    background-image: var(--carbon-pattern);
+    background-size: cover;
+    background-position: center;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-back::after { content: '🏁'; font-size: 4rem; opacity: 0.2; }
+
+  .card-front {
+    background: var(--card-front);
+    transform: rotateY(180deg);
+    overflow: hidden;
+  }
+  /* 圖片設定：使用 contain 確保看得到整台車 */
+  .card-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; 
+    border-radius: 10px;
+  }
+
+  /* 勝利彈窗與排行榜樣式維持... */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(15px); }
+  .overlay.show { display: flex; }
+  .overlay-box { background: #1a1a1d; border-radius: 24px; padding: 50px; text-align: center; width: 90%; max-width: 500px; border: 2px solid #333; }
+  .leaderboard-section { background: rgba(255, 255, 255, 0.03); border-radius: 15px; padding: 30px; max-width: 600px; margin: 0 auto 50px; border: 1px solid rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <h1>🏎️ 極速超跑記憶挑戰</h1>
+    <p>高清畫質重現，找出成對的夢幻座駕</p>
+  </header>
+
+  <div class="controls">
+    <div class="level-btns">
+      <button class="level-btn easy active" onclick="setLevel('easy')">🏁 新手 (大圖)</button>
+      <button class="level-btn medium" onclick="setLevel('medium')">🏆 職業</button>
+      <button class="level-btn hard" onclick="setLevel('hard')">🔥 傳奇</button>
+    </div>
+    <button class="btn-restart" onclick="startGame()">🔄 重新暖胎</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">⏱ 耗時</div>
+      <div class="stat-value" id="timer">00:00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">⛽ 換檔次數</div>
+      <div class="stat-value" id="moves">0</div>
+    </div>
+  </div>
+
+  <div id="game-board"></div>
+
+  <div class="leaderboard-section">
+    <div class="lb-title">🏆 賽道紀錄榜</div>
+    <ul class="lb-list" id="lb-list"></ul>
+  </div>
+</div>
+
+<div class="overlay" id="win-overlay">
+  <div class="overlay-box">
+    <div class="overlay-emoji" id="win-emoji">🏆</div>
+    <div class="overlay-title" id="win-title">抵達終點！</div>
+    <div class="overlay-sub" id="win-sub"></div>
+    <button class="overlay-btn" onclick="closeOverlayAndRestart()">再衝一場！🚀</button>
+  </div>
+</div>
+
+<script>
+const CAR_IMAGES = [
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car1.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car2.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car3.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car4.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car5.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car6.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car7.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car8.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car9.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car10.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car11.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car12.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car13.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car14.jpg',
+'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car15.jpg'
+
+];
+
+const LEVELS = {
+  easy:   { pairs: 6,  cols: 3 }, // 減少欄數，讓圖更大
+  medium: { pairs: 10, cols: 4 },
+  hard:   { pairs: 15, cols: 5 },
+};
+
+let currentLevel = 'easy';
+let cards = [], flipped = [], matched = 0, moves = 0, seconds = 0;
+let timerInterval = null, locked = false;
+
+function setLevel(lvl) {
+  currentLevel = lvl;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.level-btn.${lvl}`).classList.add('active');
+  startGame();
+}
+
+function startGame() {
+  clearInterval(timerInterval);
+  seconds = 0; moves = 0; matched = 0; locked = false;
+  updateStats();
+  const { pairs, cols } = LEVELS[currentLevel];
+  const chosen = shuffle([...CAR_IMAGES]).slice(0, pairs);
+  const deck = shuffle([...chosen, ...chosen]);
+  renderBoard(cols, deck);
+  timerInterval = setInterval(() => {
+    seconds++;
+    document.getElementById('timer').textContent = fmtTime(seconds);
+  }, 1000);
+}
+
+function renderBoard(cols, deck) {
+  const board = document.getElementById('game-board');
+  // 核心修改：大幅增加 cardSize 上限到 320px
+  const boardWidth = Math.min(window.innerWidth - 60, 1300);
+  const cardWidth = Math.min(Math.floor(boardWidth / cols) - 20, 240);
+  
+  board.style.gridTemplateColumns = `repeat(${cols}, ${cardWidth}px)`;
+  board.innerHTML = '';
+  
+  deck.forEach((carImg) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.width = cardWidth + 'px';
+    card.dataset.value = carImg;
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face card-back"></div>
+        <div class="card-face card-front">
+          <img src="${carImg}">
+        </div>
+      </div>`;
+    card.addEventListener('click', () => flipCard(card));
+    board.appendChild(card);
+  });
+}
+
+function flipCard(card) {
+  if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  flipped.push(card);
+  if (flipped.length === 2) {
+    moves++;
+    document.getElementById('moves').textContent = moves;
+    locked = true;
+    setTimeout(checkMatch, 800);
+  }
+}
+
+function checkMatch() {
+  const [a, b] = flipped;
+  if (a.dataset.value === b.dataset.value) {
+    a.classList.add('matched'); b.classList.add('matched');
+    matched++;
+    if (matched === LEVELS[currentLevel].pairs) setTimeout(winGame, 400);
+  } else {
+    a.classList.remove('flipped'); b.classList.remove('flipped');
+  }
+  flipped = []; locked = false;
+}
+
+function winGame() {
+  clearInterval(timerInterval);
+  document.getElementById('win-sub').innerHTML = `戰績回報：<br>換檔次數：<strong>${moves}</strong><br>總時間：<strong>${fmtTime(seconds)}</strong>`;
+  document.getElementById('win-overlay').classList.add('show');
+}
+
+function closeOverlayAndRestart() {
+  document.getElementById('win-overlay').classList.remove('show');
+  startGame();
+}
+
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+function fmtTime(s) { return `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`; }
+function updateStats() { document.getElementById('timer').textContent = '00:00'; document.getElementById('moves').textContent = '0'; }
+
+startGame();
+</script>
+</body>
+</html>
