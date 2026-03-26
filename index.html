@@ -160,25 +160,12 @@
 </div>
 
 <script>
-const CAR_IMAGES = [
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car1.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car2.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car3.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car4.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car5.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car6.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car7.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car8.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car9.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car10.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car11.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car12.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car13.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car14.jpg',
-'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/refs/heads/main/Car15.jpg'
-
-];
-
+// 自動產生圖片網址
+const BASE_URL = 'https://raw.githubusercontent.com/tim9106093-hub/car-card-memory-game/main/';
+const CAR_IMAGES = [];
+for (let i = 1; i <= 15; i++) {
+  CAR_IMAGES.push(`${BASE_URL}Car${i}.jpg`);
+}
 const LEVELS = {
   easy:   { pairs: 6,  cols: 3 }, // 減少欄數，讓圖更大
   medium: { pairs: 10, cols: 4 },
